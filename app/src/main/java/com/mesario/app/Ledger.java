@@ -116,7 +116,11 @@ final class Ledger {
     }
 
     static long cents(String input) {
-        String value = input.trim().replace(',', '.');
+        String value = input.trim();
+        if (value.matches("[0-9]{1,3}(\\.[0-9]{3})+(,[0-9]{1,2})?")) {
+            value = value.replace(".", "");
+        }
+        value = value.replace(',', '.');
         if (!value.matches("[0-9]{1,12}(\\.[0-9]{1,2})?")) {
             throw new NumberFormatException();
         }
@@ -125,9 +129,28 @@ final class Ledger {
         return cents;
     }
 
+    static String groupAmount(String text) {
+        int decimal = text.indexOf(',');
+        String whole = decimal < 0 ? text : text.substring(0, decimal);
+        String fraction = decimal < 0 ? "" : text.substring(decimal);
+        StringBuilder grouped = new StringBuilder();
+        for (int i = 0; i < whole.length(); i++) {
+            if (i > 0 && (whole.length() - i) % 3 == 0) grouped.append('.');
+            grouped.append(whole.charAt(i));
+        }
+        return grouped.append(fraction).toString();
+    }
+
+    static String formatAmount(BigDecimal cents) {
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(LOCALE);
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+        DecimalFormat format = new DecimalFormat("#,##0.##", symbols);
+        return format.format(cents.movePointLeft(2));
+    }
+
     static String money(BigDecimal cents) {
-        DecimalFormat format = new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(LOCALE));
-        return "$ " + format.format(cents.movePointLeft(2));
+        return "$ " + formatAmount(cents);
     }
 
     static String money(long cents) {

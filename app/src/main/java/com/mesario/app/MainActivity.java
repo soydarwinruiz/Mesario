@@ -7,7 +7,9 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.text.method.DigitsKeyListener;
 import android.view.Gravity;
 import android.view.View;
@@ -298,13 +300,11 @@ public class MainActivity extends Activity {
         amount.setKeyListener(DigitsKeyListener.getInstance("0123456789.,"));
         // Keep the keyboard numeric after the key listener sets its own input type.
         amount.setRawInputType(amountInputType);
-        String decimal = String.valueOf(java.text.DecimalFormatSymbols.getInstance(Ledger.LOCALE)
-            .getDecimalSeparator());
-        amount.setHint("0" + decimal + "00");
+        amount.setHint("0,00");
         if (entry != null || rule != null) {
-            amount.setText(BigDecimal.valueOf(entry == null ? rule.cents() : entry.cents(), 2)
-                .stripTrailingZeros().toPlainString().replace(".", decimal));
+            amount.setText(Ledger.formatAmount(BigDecimal.valueOf(entry == null ? rule.cents() : entry.cents())));
         }
+        formatAmountAsTyped(amount);
         field(fields, "Monto (COP)", amount);
         EditText note = input(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         note.setHint("Descripción opcional");
@@ -372,6 +372,61 @@ public class MainActivity extends Activity {
             }
             refresh();
             dialog.dismiss();
+        });
+    }
+
+    private void formatAmountAsTyped(EditText amount) {
+        amount.addTextChangedListener(new TextWatcher() {
+            private boolean formatting;
+            private boolean forwardDelete;
+            private int start;
+            private int inserted;
+
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+                if (formatting) return;
+                boolean deletedGroup = count == 1 && after == 0 && text.charAt(start) == '.';
+                forwardDelete = deletedGroup && amount.getSelectionStart() == start;
+            }
+
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
+                if (formatting) return;
+                this.start = start;
+                inserted = count;
+            }
+
+            @Override public void afterTextChanged(Editable text) {
+                if (formatting) return;
+                String raw = text.toString();
+                int cursor = start + inserted;
+                if (inserted == 1 && raw.charAt(start) == '.') {
+                    // Some numeric keyboards send a period for the decimal key.
+                    raw = raw.substring(0, start) + "," + raw.substring(start + 1);
+                } else if (inserted > 1 && inserted == raw.length() && raw.indexOf('.') >= 0) {
+                    if (raw.matches("[0-9]+\\.[0-9]{1,2}")) {
+                        raw = raw.replace('.', ',');
+                    } else if (!raw.matches("[0-9]{1,3}(\\.[0-9]{3})+(,[0-9]*)?")) {
+                        return;
+                    }
+                }
+                String ungrouped = raw.replace(".", "");
+                if (!ungrouped.matches("[0-9]*(,[0-9]*)?")) return;
+                String grouped = Ledger.groupAmount(ungrouped);
+                if (grouped.contentEquals(text)) return;
+
+                int remaining = raw.substring(0, cursor).replace(".", "").length();
+                int position = 0;
+                while (position < grouped.length() && remaining > 0) {
+                    if (grouped.charAt(position++) != '.') remaining--;
+                }
+                if (forwardDelete && position < grouped.length() && grouped.charAt(position) == '.') {
+                    position++;
+                }
+
+                formatting = true;
+                text.replace(0, text.length(), grouped);
+                amount.setSelection(position);
+                formatting = false;
+            }
         });
     }
 
