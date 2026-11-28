@@ -1,5 +1,5 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#16483D" android:pathData="M0,0h48v48h-48z"/>
-    <path android:fillColor="#CCF1A7" android:pathData="M11,34V14h4l9,11l9,-11h4v20h-5V22l-8,10l-8,-10v12z"/>
-</vector>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_mesario_background" />
+    <foreground android:drawable="@drawable/ic_mesario_foreground" />
+    <monochrome android:drawable="@drawable/ic_mesario_foreground" />
+</adaptive-icon>

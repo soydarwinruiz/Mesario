@@ -17,6 +17,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -120,9 +121,10 @@ public class MainActivity extends Activity {
 
         LinearLayout header = horizontal();
         header.setPadding(dp(20), dp(12), dp(20), dp(12));
-        TextView brand = label("M", 20, LIME, true);
-        brand.setGravity(Gravity.CENTER);
-        brand.setBackground(shape(FOREST, 14));
+        ImageView brand = new ImageView(this);
+        brand.setImageResource(R.drawable.ic_mesario_tile);
+        brand.setScaleType(ImageView.ScaleType.FIT_XY);
+        brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         header.addView(brand, new LinearLayout.LayoutParams(dp(44), dp(44)));
         TextView name = label("Mesario", 25, INK, true);
         name.setPadding(dp(12), 0, 0, 0);
