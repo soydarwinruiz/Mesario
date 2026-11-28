@@ -293,8 +293,11 @@ public class MainActivity extends Activity {
             }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
-        EditText amount = input(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        amount.setKeyListener(DigitsKeyListener.getInstance(Ledger.LOCALE, false, true));
+        int amountInputType = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL;
+        EditText amount = input(amountInputType);
+        amount.setKeyListener(DigitsKeyListener.getInstance("0123456789.,"));
+        // Keep the keyboard numeric after the key listener sets its own input type.
+        amount.setRawInputType(amountInputType);
         String decimal = String.valueOf(java.text.DecimalFormatSymbols.getInstance(Ledger.LOCALE)
             .getDecimalSeparator());
         amount.setHint("0" + decimal + "00");
